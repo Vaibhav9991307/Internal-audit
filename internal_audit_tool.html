@@ -1,0 +1,516 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{min-height:600px;background:var(--color-background-tertiary)}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:15px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:#185FA5;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#E6F1FB;font-size:13px;font-weight:500}
+.nav{display:flex;gap:4px}
+.nav-btn{padding:6px 12px;border:0.5px solid transparent;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;background:transparent;color:var(--color-text-secondary);transition:all .15s}
+.nav-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary)}
+.content{padding:20px}
+.page{display:none}.page.active{display:block}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-val.red{color:#A32D2D}.stat-val.amber{color:#854F0B}.stat-val.green{color:#3B6D11}.stat-val.blue{color:#185FA5}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.btn{padding:7px 14px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);transition:all .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
+.btn.primary:hover{background:#0C447C}
+.btn.danger{background:#A32D2D;color:#FCEBEB;border-color:#A32D2D}
+.btn.sm{padding:4px 10px;font-size:12px}
+
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filter-select{padding:6px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+
+.obs-table{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.obs-table table{width:100%;border-collapse:collapse;table-layout:fixed}
+.obs-table th{font-size:12px;font-weight:500;color:var(--color-text-secondary);padding:10px 14px;text-align:left;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.obs-table td{font-size:13px;padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:top}
+.obs-table tr:last-child td{border-bottom:none}
+.obs-table tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge.high{background:#FAECE7;color:#993C1D}
+.badge.medium{background:#FAEEDA;color:#854F0B}
+.badge.low{background:#EAF3DE;color:#3B6D11}
+.badge.critical{background:#FCEBEB;color:#791F1F}
+.badge.open{background:#E6F1FB;color:#185FA5}
+.badge.closed{background:#EAF3DE;color:#3B6D11}
+.badge.wip{background:#FAEEDA;color:#854F0B}
+.badge.overdue{background:#FCEBEB;color:#791F1F}
+.action-btns{display:flex;gap:6px}
+.link-btn{background:none;border:none;color:#185FA5;font-size:12px;cursor:pointer;padding:2px 4px;border-radius:4px}
+.link-btn:hover{background:var(--color-background-info)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);width:100%;max-width:680px;max-height:80vh;overflow-y:auto}
+.modal-header{padding:16px 20px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:500}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--color-text-secondary);padding:2px 6px;border-radius:4px}
+.modal-close:hover{background:var(--color-background-secondary)}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:0.5px solid var(--color-border-tertiary);display:flex;gap:8px;justify-content:flex-end}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.form-input,.form-select,.form-textarea{padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);width:100%}
+.form-textarea{min-height:70px;resize:vertical}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:#378ADD}
+
+.mail-section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+.mail-preview{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px;font-size:13px;line-height:1.7;color:var(--color-text-primary);margin-top:10px;white-space:pre-wrap}
+.check-group{display:flex;flex-direction:column;gap:8px}
+.check-item{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.check-item input{cursor:pointer}
+
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;padding:0 0 16px 0}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:#185FA5;margin-top:4px;flex-shrink:0}
+.tl-dot.green{background:#3B6D11}.tl-dot.amber{background:#854F0B}.tl-dot.red{background:#A32D2D}
+.tl-line{width:1px;background:var(--color-border-tertiary);margin-left:4px;flex-shrink:0}
+.tl-content{flex:1}
+.tl-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.tl-meta{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+
+.progress-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;background:#185FA5;transition:width .3s}
+
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:16px}
+.tab{padding:8px 16px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--color-text-secondary);background:none;border-top:none;border-left:none;border-right:none;margin-bottom:-0.5px}
+.tab.active{color:#185FA5;border-bottom-color:#185FA5}
+
+.empty{text-align:center;padding:40px;color:var(--color-text-secondary);font-size:13px}
+
+.notif{position:fixed;bottom:20px;right:20px;background:#185FA5;color:#E6F1FB;padding:10px 16px;border-radius:var(--border-radius-md);font-size:13px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none}
+.notif.show{opacity:1}
+</style>
+
+<div class="app">
+<div class="topbar">
+  <div class="logo"><div class="logo-icon">IA</div>Internal Audit Management</div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="showPage('observations')">Observations</button>
+    <button class="nav-btn" onclick="showPage('followup')">Follow-up Mail</button>
+    <button class="nav-btn" onclick="showPage('stakeholders')">Stakeholders</button>
+  </div>
+  <button class="btn primary" onclick="openModal('add-obs')">+ New Observation</button>
+</div>
+
+<div class="content">
+
+<div id="page-dashboard" class="page active">
+  <div class="stats">
+    <div class="stat-card"><div class="stat-label">Total Observations</div><div class="stat-val blue" id="total-count">0</div></div>
+    <div class="stat-card"><div class="stat-label">Critical / High Risk</div><div class="stat-val red" id="high-count">0</div></div>
+    <div class="stat-card"><div class="stat-label">Overdue</div><div class="stat-val amber" id="overdue-count">0</div></div>
+    <div class="stat-card"><div class="stat-label">Closed</div><div class="stat-val green" id="closed-count">0</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="obs-table">
+      <div style="padding:12px 14px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;font-weight:500">Recent Observations</div>
+      <table><thead><tr><th style="width:40%">Heading</th><th style="width:25%">Risk</th><th style="width:35%">Status</th></tr></thead>
+      <tbody id="dash-recent"></tbody></table>
+    </div>
+    <div class="obs-table">
+      <div style="padding:12px 14px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;font-weight:500">Overdue / Pending Actions</div>
+      <table><thead><tr><th style="width:40%">Ref</th><th style="width:30%">Owner</th><th style="width:30%">Due</th></tr></thead>
+      <tbody id="dash-overdue"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="page-observations" class="page">
+  <div class="filters">
+    <select class="filter-select" id="filter-risk" onchange="renderObs()"><option value="">All Risk Levels</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select class="filter-select" id="filter-status" onchange="renderObs()"><option value="">All Statuses</option><option>Open</option><option>Work in Progress</option><option>Closed</option><option>Overdue</option></select>
+    <select class="filter-select" id="filter-dept" onchange="renderObs()"><option value="">All Departments</option></select>
+    <select class="filter-select" id="filter-cat" onchange="renderObs()"><option value="">All Categories</option></select>
+    <input class="filter-select" id="filter-search" placeholder="Search..." oninput="renderObs()" style="min-width:160px">
+  </div>
+  <div class="obs-table">
+    <table><thead><tr>
+      <th style="width:7%">Ref</th><th style="width:18%">Heading</th><th style="width:10%">Category</th>
+      <th style="width:9%">Risk</th><th style="width:9%">Status</th><th style="width:13%">Department</th>
+      <th style="width:12%">Process Owner</th><th style="width:10%">Due Date</th><th style="width:12%">Actions</th>
+    </tr></thead><tbody id="obs-tbody"></tbody></table>
+  </div>
+</div>
+
+<div id="page-followup" class="page">
+  <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:16px">
+    <div>
+      <div class="section-header"><span class="section-title">Select Observations to Follow Up</span></div>
+      <div class="obs-table" style="margin-bottom:14px">
+        <div style="padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;color:var(--color-text-secondary)">Check observations to include in follow-up mail</div>
+        <div style="padding:10px 14px" id="mail-obs-list"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Mail Template</label>
+        <select class="form-select" id="mail-template" onchange="updatePreview()">
+          <option value="reminder">First Reminder</option>
+          <option value="escalation">Escalation Notice</option>
+          <option value="closure">Closure Request</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Additional Message</label>
+        <textarea class="form-textarea" id="mail-extra" oninput="updatePreview()" placeholder="Add custom message..."></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">Recipients (auto-filled from selection)</label>
+        <input class="form-input" id="mail-to" placeholder="Recipients will appear here..." readonly>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn primary" onclick="sendMail()">Send Mail</button>
+        <button class="btn" onclick="updatePreview()">Refresh Preview</button>
+      </div>
+    </div>
+    <div>
+      <div class="section-title" style="margin-bottom:10px">Mail Preview</div>
+      <div class="mail-section">
+        <div class="form-group" style="margin-bottom:10px">
+          <label class="form-label">Subject</label>
+          <input class="form-input" id="mail-subject" value="Internal Audit Follow-up – Action Required">
+        </div>
+        <label class="form-label">Preview</label>
+        <div class="mail-preview" id="mail-preview">Select observations to generate preview...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-stakeholders" class="page">
+  <div class="section-header">
+    <span class="section-title">Stakeholder Directory</span>
+    <button class="btn" onclick="openModal('add-stakeholder')">+ Add Stakeholder</button>
+  </div>
+  <div class="obs-table">
+    <table><thead><tr>
+      <th style="width:20%">Name</th><th style="width:20%">Role</th><th style="width:18%">Department</th>
+      <th style="width:20%">Email</th><th style="width:12%">Phone</th><th style="width:10%">Actions</th>
+    </tr></thead><tbody id="sh-tbody"></tbody></table>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div id="modal-add-obs" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal('add-obs')">
+<div class="modal">
+  <div class="modal-header"><span class="modal-title">Add Observation</span><button class="modal-close" onclick="closeModal('add-obs')">×</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group full"><label class="form-label">Observation Heading</label><input class="form-input" id="obs-heading" placeholder="Brief heading"></div>
+      <div class="form-group full"><label class="form-label">Observation Details</label><textarea class="form-textarea" id="obs-detail" placeholder="Detailed description of the observation..." style="min-height:80px"></textarea></div>
+      <div class="form-group"><label class="form-label">Risk Level</label>
+        <select class="form-select" id="obs-risk"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+      <div class="form-group"><label class="form-label">Category</label>
+        <select class="form-select" id="obs-category">
+          <option>Financial Control</option><option>IT / Cybersecurity</option><option>Compliance</option>
+          <option>Operational</option><option>HR / People</option><option>Procurement</option><option>Governance</option>
+        </select></div>
+      <div class="form-group"><label class="form-label">Department</label>
+        <select class="form-select" id="obs-dept"><option value="">Select...</option></select></div>
+      <div class="form-group"><label class="form-label">Process Owner</label>
+        <select class="form-select" id="obs-owner"><option value="">Select...</option></select></div>
+      <div class="form-group"><label class="form-label">Management Comment</label><textarea class="form-textarea" id="obs-mgmt" placeholder="Management response / action plan..." style="min-height:60px"></textarea></div>
+      <div class="form-group"><label class="form-label">Target Date</label><input class="form-input" type="date" id="obs-due"></div>
+      <div class="form-group full"><label class="form-label">Status</label>
+        <select class="form-select" id="obs-status"><option>Open</option><option>Work in Progress</option><option>Closed</option><option>Overdue</option></select></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('add-obs')">Cancel</button>
+    <button class="btn primary" onclick="saveObs()">Save Observation</button>
+  </div>
+</div>
+</div>
+
+<div id="modal-view-obs" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal('view-obs')">
+<div class="modal">
+  <div class="modal-header"><span class="modal-title" id="view-obs-title">Observation Detail</span><button class="modal-close" onclick="closeModal('view-obs')">×</button></div>
+  <div class="modal-body" id="view-obs-body"></div>
+  <div class="modal-footer"><button class="btn" onclick="closeModal('view-obs')">Close</button><button class="btn primary" onclick="closeModal('view-obs');showPage('followup')">Send Follow-up</button></div>
+</div>
+</div>
+
+<div id="modal-add-stakeholder" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal('add-stakeholder')">
+<div class="modal">
+  <div class="modal-header"><span class="modal-title">Add Stakeholder</span><button class="modal-close" onclick="closeModal('add-stakeholder')">×</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="sh-name" placeholder="Name"></div>
+      <div class="form-group"><label class="form-label">Role / Designation</label><input class="form-input" id="sh-role" placeholder="Role"></div>
+      <div class="form-group"><label class="form-label">Department</label><input class="form-input" id="sh-dept" placeholder="Department"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="sh-email" type="email" placeholder="email@company.com"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="sh-phone" placeholder="+91 ..."></div>
+      <div class="form-group"><label class="form-label">Category</label>
+        <select class="form-select" id="sh-category"><option>Process Owner</option><option>Department Head</option><option>Management</option><option>External</option></select></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('add-stakeholder')">Cancel</button>
+    <button class="btn primary" onclick="saveStakeholder()">Save</button>
+  </div>
+</div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+let observations = [
+  {id:'OBS-001',heading:'Segregation of Duties in AP Process',detail:'Multiple roles assigned to single user in accounts payable, creating conflict of interest risk.',risk:'High',category:'Financial Control',dept:'Finance',owner:'Priya Sharma',mgmt:'Review of user roles underway. Target to segregate by Q2.',due:'2026-03-31',status:'Overdue',createdAt:'2026-01-15'},
+  {id:'OBS-002',heading:'Outdated Firewall Configurations',detail:'Firewall rules not reviewed in 18 months; several legacy rules remain active.',risk:'Critical',category:'IT / Cybersecurity',dept:'IT',owner:'Rahul Verma',mgmt:'IT team to conduct full rule review.',due:'2026-04-30',status:'Work in Progress',createdAt:'2026-02-01'},
+  {id:'OBS-003',heading:'Vendor Onboarding Without Due Diligence',detail:'3 vendors onboarded in FY25 without completing mandatory background checks.',risk:'Medium',category:'Procurement',dept:'Procurement',owner:'Ankit Singh',mgmt:'Policy revised; new form implemented.',due:'2026-05-15',status:'Open',createdAt:'2026-02-20'},
+  {id:'OBS-004',heading:'Leave Policy Non-compliance',detail:'Employees in sales division exceeding leave limits without approvals.',risk:'Low',category:'HR / People',dept:'HR',owner:'Neha Gupta',mgmt:'HR to issue circular and monitor.',due:'2026-04-01',status:'Closed',createdAt:'2026-01-10'},
+];
+let stakeholders = [
+  {id:'SH-001',name:'Priya Sharma',role:'Finance Manager',dept:'Finance',email:'priya.sharma@company.com',phone:'+91 98100 11111',category:'Process Owner'},
+  {id:'SH-002',name:'Rahul Verma',role:'IT Manager',dept:'IT',email:'rahul.verma@company.com',phone:'+91 98100 22222',category:'Process Owner'},
+  {id:'SH-003',name:'Ankit Singh',role:'Procurement Head',dept:'Procurement',email:'ankit.singh@company.com',phone:'+91 98100 33333',category:'Department Head'},
+  {id:'SH-004',name:'Neha Gupta',role:'HR Director',dept:'HR',email:'neha.gupta@company.com',phone:'+91 98100 44444',category:'Management'},
+];
+
+let obsCounter = 5;
+let shCounter = 5;
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(x=>{if(x.textContent.toLowerCase().includes(p.slice(0,4)))x.classList.add('active')});
+  if(p==='dashboard')renderDash();
+  if(p==='observations'){updateFilters();renderObs();}
+  if(p==='followup')renderMailObs();
+  if(p==='stakeholders')renderStakeholders();
+}
+
+function openModal(m){document.getElementById('modal-'+m).style.display='flex'}
+function closeModal(m){document.getElementById('modal-'+m).style.display='none'}
+
+function notify(msg){
+  const n=document.getElementById('notif');n.textContent=msg;n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'),3000);
+}
+
+function riskBadge(r){return `<span class="badge ${r.toLowerCase()}">${r}</span>`}
+function statusBadge(s){
+  const m={'Open':'open','Work in Progress':'wip','Closed':'closed','Overdue':'overdue'};
+  return `<span class="badge ${m[s]||'open'}">${s}</span>`;
+}
+
+function renderDash(){
+  const total=observations.length;
+  const high=observations.filter(o=>o.risk==='Critical'||o.risk==='High').length;
+  const over=observations.filter(o=>o.status==='Overdue').length;
+  const closed=observations.filter(o=>o.status==='Closed').length;
+  document.getElementById('total-count').textContent=total;
+  document.getElementById('high-count').textContent=high;
+  document.getElementById('overdue-count').textContent=over;
+  document.getElementById('closed-count').textContent=closed;
+  const recent=observations.slice(-4).reverse();
+  document.getElementById('dash-recent').innerHTML=recent.map(o=>`<tr><td style="font-weight:500">${o.heading}</td><td>${riskBadge(o.risk)}</td><td>${statusBadge(o.status)}</td></tr>`).join('');
+  const overdue=observations.filter(o=>o.status==='Overdue'||new Date(o.due)<new Date()&&o.status!=='Closed');
+  document.getElementById('dash-overdue').innerHTML=overdue.length?overdue.map(o=>`<tr><td style="font-weight:500;font-size:12px">${o.id}</td><td style="font-size:12px">${o.owner}</td><td style="font-size:12px;color:#A32D2D">${o.due}</td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--color-text-secondary);padding:20px;font-size:13px">No overdue items</td></tr>';
+}
+
+function updateFilters(){
+  const depts=[...new Set(observations.map(o=>o.dept))];
+  const cats=[...new Set(observations.map(o=>o.category))];
+  const dd=document.getElementById('filter-dept');
+  const dc=document.getElementById('filter-cat');
+  const cur_d=dd.value,cur_c=dc.value;
+  dd.innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option ${d===cur_d?'selected':''}>${d}</option>`).join('');
+  dc.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option ${c===cur_c?'selected':''}>${c}</option>`).join('');
+  const os=document.getElementById('obs-owner');
+  const od=document.getElementById('obs-dept');
+  os.innerHTML='<option value="">Select...</option>'+stakeholders.map(s=>`<option>${s.name}</option>`).join('');
+  od.innerHTML='<option value="">Select...</option>'+[...new Set(stakeholders.map(s=>s.dept))].map(d=>`<option>${d}</option>`).join('');
+}
+
+function renderObs(){
+  const risk=document.getElementById('filter-risk').value;
+  const status=document.getElementById('filter-status').value;
+  const dept=document.getElementById('filter-dept').value;
+  const cat=document.getElementById('filter-cat').value;
+  const q=document.getElementById('filter-search').value.toLowerCase();
+  const filtered=observations.filter(o=>
+    (!risk||o.risk===risk)&&(!status||o.status===status)&&
+    (!dept||o.dept===dept)&&(!cat||o.category===cat)&&
+    (!q||o.heading.toLowerCase().includes(q)||o.id.toLowerCase().includes(q)||o.owner.toLowerCase().includes(q))
+  );
+  const tbody=document.getElementById('obs-tbody');
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="9"><div class="empty">No observations match the filters</div></td></tr>';return;}
+  tbody.innerHTML=filtered.map(o=>`<tr>
+    <td style="font-size:12px;color:var(--color-text-secondary)">${o.id}</td>
+    <td style="font-weight:500">${o.heading}</td>
+    <td style="font-size:12px">${o.category}</td>
+    <td>${riskBadge(o.risk)}</td><td>${statusBadge(o.status)}</td>
+    <td style="font-size:12px">${o.dept}</td>
+    <td style="font-size:12px">${o.owner}</td>
+    <td style="font-size:12px">${o.due}</td>
+    <td><div class="action-btns">
+      <button class="link-btn" onclick="viewObs('${o.id}')">View</button>
+      <button class="link-btn" onclick="deleteObs('${o.id}')">Del</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function viewObs(id){
+  const o=observations.find(x=>x.id===id);if(!o)return;
+  document.getElementById('view-obs-title').textContent=`${o.id} – ${o.heading}`;
+  document.getElementById('view-obs-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <div><div class="form-label">Risk Level</div><div style="margin-top:4px">${riskBadge(o.risk)}</div></div>
+      <div><div class="form-label">Status</div><div style="margin-top:4px">${statusBadge(o.status)}</div></div>
+      <div><div class="form-label">Category</div><div style="font-size:13px;margin-top:4px">${o.category}</div></div>
+      <div><div class="form-label">Department</div><div style="font-size:13px;margin-top:4px">${o.dept}</div></div>
+      <div><div class="form-label">Process Owner</div><div style="font-size:13px;margin-top:4px">${o.owner}</div></div>
+      <div><div class="form-label">Target Date</div><div style="font-size:13px;margin-top:4px">${o.due}</div></div>
+    </div>
+    <div style="margin-bottom:12px"><div class="form-label" style="margin-bottom:4px">Observation Detail</div><div style="font-size:13px;line-height:1.6;background:var(--color-background-secondary);padding:10px;border-radius:var(--border-radius-md)">${o.detail}</div></div>
+    <div><div class="form-label" style="margin-bottom:4px">Management Comment</div><div style="font-size:13px;line-height:1.6;background:var(--color-background-secondary);padding:10px;border-radius:var(--border-radius-md)">${o.mgmt||'—'}</div></div>
+  `;
+  openModal('view-obs');
+}
+
+function deleteObs(id){
+  observations=observations.filter(x=>x.id!==id);renderObs();notify('Observation deleted');
+}
+
+function saveObs(){
+  const h=document.getElementById('obs-heading').value.trim();
+  if(!h){alert('Please enter a heading');return;}
+  const id=`OBS-00${obsCounter++}`;
+  observations.push({
+    id,heading:h,detail:document.getElementById('obs-detail').value,
+    risk:document.getElementById('obs-risk').value,
+    category:document.getElementById('obs-category').value,
+    dept:document.getElementById('obs-dept').value||'Unassigned',
+    owner:document.getElementById('obs-owner').value||'Unassigned',
+    mgmt:document.getElementById('obs-mgmt').value,
+    due:document.getElementById('obs-due').value||'TBD',
+    status:document.getElementById('obs-status').value,
+    createdAt:new Date().toISOString().slice(0,10)
+  });
+  closeModal('add-obs');
+  document.getElementById('obs-heading').value='';
+  document.getElementById('obs-detail').value='';
+  showPage('observations');
+  notify('Observation saved successfully');
+}
+
+function renderMailObs(){
+  const list=document.getElementById('mail-obs-list');
+  if(!observations.length){list.innerHTML='<div class="empty">No observations available</div>';return;}
+  list.innerHTML=observations.map(o=>`
+    <label class="check-item" style="margin-bottom:8px">
+      <input type="checkbox" value="${o.id}" onchange="updateMailRecipients();updatePreview()">
+      <div>
+        <div style="font-size:13px;font-weight:500">${o.id} – ${o.heading}</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">${o.owner} · ${o.dept} · ${riskBadge(o.risk)}</div>
+      </div>
+    </label>
+  `).join('');
+}
+
+function getSelectedObs(){
+  const checked=[...document.querySelectorAll('#mail-obs-list input:checked')];
+  return checked.map(c=>observations.find(o=>o.id===c.value)).filter(Boolean);
+}
+
+function updateMailRecipients(){
+  const selected=getSelectedObs();
+  const emails=selected.map(o=>{
+    const sh=stakeholders.find(s=>s.name===o.owner);
+    return sh?sh.email:o.owner.toLowerCase().replace(' ','.')+'@company.com';
+  });
+  document.getElementById('mail-to').value=[...new Set(emails)].join('; ');
+}
+
+function updatePreview(){
+  const selected=getSelectedObs();
+  const template=document.getElementById('mail-template').value;
+  const extra=document.getElementById('mail-extra').value;
+  if(!selected.length){document.getElementById('mail-preview').textContent='Select observations to generate preview...';return;}
+  
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const tpls={
+    reminder:'This is a reminder regarding the following internal audit observations that remain open and require your immediate attention.',
+    escalation:'Please note that the following observations are overdue and have been escalated to senior management for review.',
+    closure:'Kindly review the following observations and provide an update on closure status at your earliest convenience.',
+    custom:extra||'Please find below the list of pending audit observations for your action.'
+  };
+
+  let body=`Dear Stakeholder,\n\nDate: ${today}\n\n${tpls[template]}\n\n`;
+  selected.forEach((o,i)=>{
+    body+=`${i+1}. ${o.id} – ${o.heading}\n`;
+    body+=`   Risk Level: ${o.risk} | Category: ${o.category} | Status: ${o.status}\n`;
+    body+=`   Department: ${o.dept} | Process Owner: ${o.owner}\n`;
+    body+=`   Target Date: ${o.due}\n`;
+    if(o.mgmt)body+=`   Management Response: ${o.mgmt}\n`;
+    body+='\n';
+  });
+  body+='Please update the audit management system with latest status and expected closure date.\n\n';
+  if(extra&&template!=='custom')body+=`Additional Note: ${extra}\n\n`;
+  body+='For queries, contact the Internal Audit team.\n\nRegards,\nInternal Audit Department';
+  document.getElementById('mail-preview').textContent=body;
+  document.getElementById('mail-subject').value=
+    template==='escalation'?'ESCALATION: Overdue Audit Observations – Immediate Action Required':
+    template==='closure'?'Internal Audit – Closure Update Required':
+    'Internal Audit Follow-up – Action Required';
+}
+
+function sendMail(){
+  const to=document.getElementById('mail-to').value;
+  if(!to){notify('Please select at least one observation');return;}
+  notify('Follow-up mail sent to '+to.split(';').length+' recipient(s)');
+}
+
+function renderStakeholders(){
+  const tbody=document.getElementById('sh-tbody');
+  if(!stakeholders.length){tbody.innerHTML='<tr><td colspan="6"><div class="empty">No stakeholders added</div></td></tr>';return;}
+  tbody.innerHTML=stakeholders.map(s=>`<tr>
+    <td style="font-weight:500">${s.name}</td>
+    <td style="font-size:13px">${s.role}</td>
+    <td style="font-size:13px">${s.dept}</td>
+    <td style="font-size:13px;color:#185FA5">${s.email}</td>
+    <td style="font-size:13px">${s.phone}</td>
+    <td><button class="link-btn" onclick="deleteStakeholder('${s.id}')">Remove</button></td>
+  </tr>`).join('');
+}
+
+function saveStakeholder(){
+  const n=document.getElementById('sh-name').value.trim();
+  if(!n){alert('Please enter a name');return;}
+  stakeholders.push({
+    id:`SH-00${shCounter++}`,
+    name:n,role:document.getElementById('sh-role').value,
+    dept:document.getElementById('sh-dept').value,
+    email:document.getElementById('sh-email').value,
+    phone:document.getElementById('sh-phone').value,
+    category:document.getElementById('sh-category').value
+  });
+  closeModal('add-stakeholder');
+  renderStakeholders();
+  notify('Stakeholder added');
+}
+
+function deleteStakeholder(id){
+  stakeholders=stakeholders.filter(s=>s.id!==id);renderStakeholders();notify('Stakeholder removed');
+}
+
+renderDash();
+</script>
